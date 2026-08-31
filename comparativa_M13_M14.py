@@ -563,44 +563,75 @@ print(f'ESAR = {SAR_M13} W/g')
 print(f'tau = {tau_M13} ns')
 print(f'Hc = {Hc_M13} kA/m') 
 print(f'WR = {rates_M13} °C/s')
-# %%
-def promedio_por_tres(lista):
-    return [sum(lista[i:i+3])/3 for i in range(0, len(lista), 3)]
 
-def promedio_por_tres_bis(lista):
-    medias = []
-    desvios = []
+#%%
+def promedio_por_grupos(lista, tamanos):
+    """
+    Calcula el promedio de grupos de distinto tamaño.
+    
+    tamanos: lista con la cantidad de elementos de cada grupo.
+    """
+    promedios = []
+    inicio = 0
+
+    for n in tamanos:
+        grupo = lista[inicio:inicio+n]
+        promedios.append(sum(grupo) / n)
+        inicio += n
+
+    return promedios
+
+
+def promedio_por_grupos_bis(lista, tamanos):
+    """
+    Calcula promedio y desviación estándar muestral para grupos
+    de distinto tamaño, devolviendo ufloats.
+    """
     prom = []
-    for i in range(0, len(lista), 3):
-        grupo = np.array(lista[i:i+3])
-        medias.append(np.mean(grupo))
-        desvios.append(np.std(grupo, ddof=1))  # desviación estándar muestral
-        prom.append(ufloat(np.mean(grupo), np.std(grupo, ddof=1)))  # ufloat()
+    inicio = 0
+
+    for n in tamanos:
+        grupo = np.array(lista[inicio:inicio+n])
+
+        media = np.mean(grupo)
+        desvio = np.std(grupo, ddof=1)
+
+        prom.append(ufloat(media, desvio))
+
+        inicio += n
+
     return prom
 
-SAR_prom = promedio_por_tres(SAR_M13)
-tau_prom = promedio_por_tres(tau_M13)
-Hc_prom  = promedio_por_tres(Hc_M13)
-WR_prom = promedio_por_tres_bis(rates_M13)
+
+# Cantidad de mediciones correspondientes a cada campo
+tamanos = [3, 4, 4]
+
+SAR_prom = promedio_por_grupos(SAR_M13, tamanos)
+tau_prom = promedio_por_grupos(tau_M13, tamanos)
+Hc_prom  = promedio_por_grupos(Hc_M13, tamanos)
+WR_prom  = promedio_por_grupos_bis(rates_M13, tamanos)
 
 campos = ['H1', 'H2', 'H3']
 
 print(f'Muestra = {nombre_M13}')
 print(f'Concentracion = {conc_M13:.1f} g/L\n')
 
-for campo, sar, tau, hc, wr in zip(campos, SAR_prom, tau_prom, Hc_prom,WR_prom):
+for campo, sar, tau, hc, wr in zip(campos, SAR_prom, tau_prom, Hc_prom, WR_prom):
+
     print(f'{campo}:')
-    print(f'  ESAR = {sar:.1uS} W/g')
+    print(f'  ESAR = {sar:.2uS} W/g')
     print(f'  tau  = {tau:.1uS} ns')
     print(f'  Hc   = {hc:.1uS} kA/m')
-    print(f'  WR   = {wr:.1uS} °C/s') #ufloat(wr:.1f} °C/s')
+    print(f'  WR   = {wr:.1uS} °C/s')
+
+
 #%% Idem para M14
 print(f'Muestra = {nombre_M14}')
 print(f'Concentracion = {conc_M14:.1f} g/L')
-SAR_prom = promedio_por_tres(SAR_M14)
-tau_prom = promedio_por_tres(tau_M14)
-Hc_prom  = promedio_por_tres(Hc_M14)
-WR_prom  = promedio_por_tres_bis(rates_M14)
+SAR_prom = promedio_por_grupos(SAR_M14, tamanos)
+tau_prom = promedio_por_grupos(tau_M14, tamanos)
+Hc_prom  = promedio_por_grupos(Hc_M14, tamanos)
+WR_prom  = promedio_por_grupos_bis(rates_M14, tamanos)
 
 for campo, sar, tau, hc, wr in zip(campos, SAR_prom, tau_prom, Hc_prom, WR_prom):    
     print(f'{campo}:')
@@ -618,12 +649,9 @@ H0_dict = {
     '100dA': 38,
     '125dA': 47,
     '150dA': 57,
-    '152dA': 58,
-}
+    '152dA': 58,}
 
-muestras = [
-    {
-        'nombre': nombre_M13,
+muestras = [{'nombre': nombre_M13,
         'conc': conc_M13,
         'resultados': resultados_M13,
         'SAR': SAR_M13,
@@ -669,7 +697,7 @@ for muestra in muestras:
                     H0 = value
                     break
 
-            sar_str = f'{sar:.2uS}'
+            sar_str = f'{sar:.3uS}'
             tau_str = f'{tau:.2uS}'
             hc_str  = f'{hc:.2uS}'
             wr_str  = f'{wr:.2f}'
